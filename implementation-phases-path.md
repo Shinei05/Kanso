@@ -25,13 +25,13 @@ Build order for the personal kanban desktop app (Tauri + React + SQLite). Each p
 
 **Goal:** the full look and drag-and-drop feel, with fake data and no database.
 
-- [ ] App shell: custom title bar, sidebar, header, columns area (match the wireframe)
-- [ ] Column and card components, with seed data in a Zustand store
-- [ ] Drag-and-drop: reorder within a column and move across columns, with a drop-slot indicator
-- [ ] Quick add card (inline input, Enter to save)
-- [ ] Add, rename, and delete columns
-- [ ] Light and dark theme from the OS setting
-- [ ] Desktop polish pass: no stray text selection, default cursors, no browser context menu on chrome
+- [x] App shell: custom title bar, sidebar, header, columns area (match the wireframe)
+- [x] Column and card components, with seed data in a Zustand store
+- [x] Drag-and-drop: reorder within a column and move across columns, with a drop-slot indicator
+- [x] Quick add card (inline input, Enter to save)
+- [x] Add, rename, and delete columns
+- [x] Light and dark theme from the OS setting
+- [x] Desktop polish pass: no stray text selection, default cursors, no browser context menu on chrome
 
 **Done when:** you can build and rearrange a board that feels smooth. Data resets on restart, and that's expected.
 
