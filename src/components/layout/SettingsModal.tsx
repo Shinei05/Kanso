@@ -300,7 +300,7 @@ export function SettingsModal() {
               Appearance
             </h2>
             <p className="text-xs text-muted-foreground">
-              Choose how Kanban looks or follow your operating system theme.
+              Choose how Kanso looks or follow your operating system theme.
             </p>
           </div>
 

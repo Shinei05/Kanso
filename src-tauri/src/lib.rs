@@ -25,6 +25,32 @@ fn window_state_file(app: &tauri::AppHandle) -> Option<PathBuf> {
         .map(|dir| dir.join("window_state.json"))
 }
 
+fn is_rect_visible_on_monitors<I>(
+    monitors: I,
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
+) -> bool
+where
+    I: IntoIterator<Item = (i32, i32, u32, u32)>,
+{
+    let win_right = x.saturating_add(width);
+    let win_bottom = y.saturating_add(height);
+
+    monitors.into_iter().any(|(mon_left, mon_top, mon_w, mon_h)| {
+        let mon_right = mon_left.saturating_add(mon_w as i32);
+        let mon_bottom = mon_top.saturating_add(mon_h as i32);
+
+        let overlap_x = win_right.min(mon_right) - x.max(mon_left);
+        let overlap_y = win_bottom.min(mon_bottom) - y.max(mon_top);
+        // Keep the top drag/title bar accessible on-screen so the user can always move or close it
+        let titlebar_visible =
+            y >= mon_top.saturating_sub(8) && y <= mon_bottom.saturating_sub(40);
+        overlap_x >= 80 && overlap_y >= 40 && titlebar_visible
+    })
+}
+
 fn restore_window_state(app: &tauri::AppHandle) {
     let Some(path) = window_state_file(app) else {
         return;
@@ -42,9 +68,30 @@ fn restore_window_state(app: &tauri::AppHandle) {
     if saved.width >= 600 && saved.height >= 400 {
         let _ = win.set_size(PhysicalSize::new(saved.width, saved.height));
     }
-    if saved.x > -10_000 && saved.y > -10_000 {
+
+    let on_screen = win
+        .available_monitors()
+        .map(|monitors| {
+            is_rect_visible_on_monitors(
+                monitors.into_iter().map(|m| {
+                    let pos = m.position();
+                    let size = m.size();
+                    (pos.x, pos.y, size.width, size.height)
+                }),
+                saved.x,
+                saved.y,
+                saved.width.max(600) as i32,
+                saved.height.max(400) as i32,
+            )
+        })
+        .unwrap_or(false);
+
+    if on_screen {
         let _ = win.set_position(PhysicalPosition::new(saved.x, saved.y));
+    } else {
+        let _ = win.center();
     }
+
     if saved.maximized {
         let _ = win.maximize();
     }
@@ -150,4 +197,28 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_rect_visible_on_monitors;
+
+    #[test]
+    fn test_window_restore_guard_handles_disconnected_monitors() {
+        let single_monitor = [(0, 0, 1920, 1080)];
+
+        // Normal on-screen placement
+        assert!(is_rect_visible_on_monitors(single_monitor, 120, 80, 1200, 800));
+        // Was saved on an external monitor to the right (now unplugged)
+        assert!(!is_rect_visible_on_monitors(single_monitor, 2200, 100, 1200, 800));
+        // Was saved on an external monitor to the left (now unplugged)
+        assert!(!is_rect_visible_on_monitors(single_monitor, -1920, 100, 1200, 800));
+        // Titlebar tucked off the top or below taskbar
+        assert!(!is_rect_visible_on_monitors(single_monitor, 100, -100, 1200, 800));
+        assert!(!is_rect_visible_on_monitors(single_monitor, 100, 1060, 1200, 800));
+
+        // Still valid when second monitor is connected
+        let dual_monitors = [(0, 0, 1920, 1080), (1920, 0, 2560, 1440)];
+        assert!(is_rect_visible_on_monitors(dual_monitors, 2200, 100, 1200, 800));
+    }
 }

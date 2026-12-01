@@ -7,7 +7,7 @@ export function TitleBar() {
   const boards = useKanbanStore((s) => s.boards);
   const activeBoardId = useKanbanStore((s) => s.activeBoardId);
   const activeBoard = boards.find((b) => b.id === activeBoardId);
-  const windowTitle = activeBoard ? `Kanban — ${activeBoard.name}` : "Kanban";
+  const windowTitle = activeBoard ? `Kanso — ${activeBoard.name}` : "Kanso";
 
   useEffect(() => {
     document.title = windowTitle;
@@ -51,9 +51,14 @@ export function TitleBar() {
       {/* Window title */}
       <div
         data-tauri-drag-region
-        className="text-xs text-muted-foreground font-medium tracking-tight pointer-events-none truncate"
+        className="flex items-center gap-2 text-xs text-muted-foreground font-medium tracking-tight pointer-events-none truncate"
       >
-        {windowTitle}
+        <img
+          src="/kanso-icon.png"
+          alt=""
+          className="size-4 rounded-[4px] shrink-0"
+        />
+        <span className="truncate">{windowTitle}</span>
       </div>
 
       {/* Right native-style window controls */}

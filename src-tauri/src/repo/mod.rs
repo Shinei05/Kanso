@@ -1458,16 +1458,21 @@ pub async fn seed_default_data_if_empty(pool: &SqlitePool) -> Result<(), AppErro
     }
 
     let mut tx = pool.begin().await?;
-    let now = now_iso();
+    let now_dt = Utc::now();
+    let now = now_dt.to_rfc3339();
+    let due_in_2_days = (now_dt + chrono::Duration::days(2))
+        .format("%Y-%m-%d")
+        .to_string();
+    let due_in_5_days = (now_dt + chrono::Duration::days(5))
+        .format("%Y-%m-%d")
+        .to_string();
 
+    let board_workspace = "board-welcome";
     let board_personal = "board-personal";
-    let board_side = "board-side-app";
-    let board_rust = "board-rust";
 
     for (id, name, pos) in [
-        (board_personal, "Personal projects", 1.0_f64),
-        (board_side, "Side project: app", 2.0_f64),
-        (board_rust, "Learning Rust", 3.0_f64),
+        (board_workspace, "My Workspace", 1.0_f64),
+        (board_personal, "Personal", 2.0_f64),
     ] {
         sqlx::query(
             "INSERT INTO boards (id, name, position, archived_at, created_at, updated_at)
@@ -1487,16 +1492,14 @@ pub async fn seed_default_data_if_empty(pool: &SqlitePool) -> Result<(), AppErro
     let col_done = "col-done";
 
     for (id, board_id, name, pos, wip) in [
-        (col_todo, board_personal, "To Do", 1.0_f64, None),
-        (col_in_progress, board_personal, "In Progress", 2.0_f64, Some(3_i64)),
-        (col_review, board_personal, "Review", 3.0_f64, None),
-        (col_done, board_personal, "Done", 4.0_f64, None),
-        ("col-side-todo", board_side, "To Do", 1.0_f64, None),
-        ("col-side-doing", board_side, "In Progress", 2.0_f64, Some(2_i64)),
-        ("col-side-done", board_side, "Done", 3.0_f64, None),
-        ("col-rust-todo", board_rust, "To Do", 1.0_f64, None),
-        ("col-rust-doing", board_rust, "In Progress", 2.0_f64, None),
-        ("col-rust-done", board_rust, "Done", 3.0_f64, None),
+        (col_todo, board_workspace, "To Do", 1.0_f64, None),
+        (col_in_progress, board_workspace, "In Progress", 2.0_f64, Some(3_i64)),
+        (col_review, board_workspace, "Review", 3.0_f64, None),
+        (col_done, board_workspace, "Done", 4.0_f64, None),
+        ("col-personal-todo", board_personal, "To Do", 1.0_f64, None),
+        ("col-personal-doing", board_personal, "In Progress", 2.0_f64, Some(3_i64)),
+        ("col-personal-review", board_personal, "Review", 3.0_f64, None),
+        ("col-personal-done", board_personal, "Done", 4.0_f64, None),
     ] {
         sqlx::query(
             "INSERT INTO columns (id, board_id, name, position, wip_limit, created_at, updated_at)
@@ -1512,105 +1515,83 @@ pub async fn seed_default_data_if_empty(pool: &SqlitePool) -> Result<(), AppErro
         .await?;
     }
 
-    // Labels for Personal projects
+    // Starter labels for My Workspace
     for (id, name, color) in [
-        ("lbl-backend", "backend", "blue"),
-        ("lbl-setup", "setup", "zinc"),
-        ("lbl-design", "design", "violet"),
-        ("lbl-frontend", "frontend", "emerald"),
-        ("lbl-ux", "ux", "amber"),
-        ("lbl-planning", "planning", "rose"),
+        ("lbl-tips", "tips", "emerald"),
+        ("lbl-workflow", "workflow", "blue"),
+        ("lbl-shortcuts", "shortcuts", "violet"),
+        ("lbl-setup", "setup", "amber"),
     ] {
         sqlx::query("INSERT INTO labels (id, board_id, name, color) VALUES (?1, ?2, ?3, ?4)")
             .bind(id)
-            .bind(board_personal)
+            .bind(board_workspace)
             .bind(name)
             .bind(color)
             .execute(&mut *tx)
             .await?;
     }
 
-    // Cards for Personal projects
+    // Welcoming starter cards showcasing Kanso's core workflow
     let cards = [
         (
             "card-1",
             col_todo,
-            "Design the SQLite schema",
-            "Define boards, columns, cards, labels, and checklist tables.",
+            "Explore keyboard shortcuts",
+            "Navigate your board without touching the mouse:\n\n- `Ctrl+K` — Open Command Palette\n- `Arrow keys` — Move focus between cards\n- `Enter` — Open selected card\n- `N` — Quick-add card in the first column\n- `C` — Toggle card completion",
             1.0_f64,
-            Some("2026-12-02"),
             None,
-            "lbl-backend",
+            None,
+            "lbl-shortcuts",
         ),
         (
             "card-2",
             col_todo,
-            "Set up Tauri + React scaffold",
-            "Initialize Tauri v2 with React, TypeScript, Tailwind, and shadcn/ui.",
+            "Write Markdown & checklists",
+            "Switch between **Write** and **Preview** tabs in the card editor.\n\n- [ ] Add notes with Markdown formatting\n- [ ] Extract `- [ ]` lines into checklists automatically\n- [ ] Assign labels and due dates",
             2.0_f64,
+            Some(due_in_2_days.as_str()),
             None,
-            None,
-            "lbl-setup",
+            "lbl-tips",
         ),
         (
             "card-3",
-            col_todo,
-            "Pick app name and icon",
-            "Choose a clean desktop icon for Windows, macOS, and Linux.",
-            3.0_f64,
+            col_in_progress,
+            "Drag cards across columns",
+            "Grab any card to reorder it within a lane or move it across columns. Click a column's `WIP` badge to set a Work-In-Progress limit.",
+            1.0_f64,
             None,
             None,
-            "lbl-design",
+            "lbl-workflow",
         ),
         (
             "card-4",
             col_in_progress,
-            "Drag-and-drop for cards",
-            "Use dnd-kit. Reorder within a column and move across columns. Keep position math in Rust.",
-            1.0_f64,
+            "Customize theme & backups",
+            "Open **Settings** from the bottom-left sidebar to pick Light, Dark, or System appearance, customize default columns for new boards, or create a SQLite backup.",
+            2.0_f64,
+            Some(due_in_5_days.as_str()),
             None,
-            None,
-            "lbl-frontend",
+            "lbl-setup",
         ),
         (
             "card-5",
-            col_in_progress,
-            "Card detail modal",
-            "Modal showing markdown description, checklist, labels, and GitHub link.",
-            2.0_f64,
-            Some("2026-12-05"),
+            col_review,
+            "Track upcoming deadlines",
+            "Cards with due dates inside the next 7 days automatically surface in **Due this week** in the sidebar.",
+            1.0_f64,
             None,
-            "lbl-frontend",
+            None,
+            "lbl-workflow",
         ),
         (
             "card-6",
-            col_review,
-            "Keyboard shortcuts",
-            "Add N for new card, Esc to close, Ctrl+K for command palette.",
-            1.0_f64,
-            None,
-            None,
-            "lbl-ux",
-        ),
-        (
-            "card-7",
             col_done,
-            "Project scoping",
-            "Write prompt.md and implementation-phases-path.md.",
+            "Welcome to Kanso",
+            "Everything lives locally in a fast SQLite database on your machine — no account required.",
             1.0_f64,
             None,
             Some(now.as_str()),
-            "lbl-planning",
-        ),
-        (
-            "card-8",
-            col_done,
-            "Choose UI library",
-            "Selected Tailwind CSS + shadcn/ui + lucide-react.",
-            2.0_f64,
-            None,
-            None,
-            "lbl-design",
+            "lbl-tips",
         ),
     ];
 
@@ -1637,12 +1618,10 @@ pub async fn seed_default_data_if_empty(pool: &SqlitePool) -> Result<(), AppErro
             .await?;
     }
 
-    // Seed checklist items matching wireframe counts (0/4 on card-2, 2/5 on card-4)
     for (idx, text) in [
-        "Install Rust toolchain",
-        "Scaffold Tauri v2 app",
-        "Configure Tailwind CSS",
-        "Add shadcn/ui components",
+        "Add notes with Markdown formatting",
+        "Extract `- [ ]` lines into checklists automatically",
+        "Assign labels and due dates",
     ]
     .iter()
     .enumerate()
@@ -1659,18 +1638,16 @@ pub async fn seed_default_data_if_empty(pool: &SqlitePool) -> Result<(), AppErro
     }
 
     for (idx, (text, done)) in [
-        ("Pointer sensor", 1_i64),
-        ("Sortable columns", 1_i64),
-        ("Cross-column move", 0_i64),
-        ("Keyboard support", 0_i64),
-        ("Persist via move_card command", 0_i64),
+        ("Reorder a card inside To Do", 1_i64),
+        ("Move a card into In Progress", 0_i64),
+        ("Try setting a WIP limit", 0_i64),
     ]
     .iter()
     .enumerate()
     {
         sqlx::query(
             "INSERT INTO checklist_items (id, card_id, text, done, position)
-             VALUES (?1, 'card-4', ?2, ?3, ?4)",
+             VALUES (?1, 'card-3', ?2, ?3, ?4)",
         )
         .bind(new_id())
         .bind(*text)
@@ -1927,5 +1904,22 @@ mod tests {
         assert_eq!(details2.columns.len(), 3);
         assert_eq!(details2.cards.len(), 1);
         assert_eq!(details2.cards[0].title, "Exported Card");
+    }
+
+    #[tokio::test]
+    async fn test_seed_default_data_if_empty_is_idempotent_with_valid_dates() {
+        let pool = init_test_pool().await;
+        seed_default_data_if_empty(&pool).await.unwrap();
+        // Calling twice should not duplicate data
+        seed_default_data_if_empty(&pool).await.unwrap();
+
+        let boards = list_boards(&pool).await.unwrap();
+        assert_eq!(boards.len(), 2);
+        assert_eq!(boards[0].name, "My Workspace");
+
+        let details = get_board(&pool, &boards[0].id).await.unwrap();
+        assert_eq!(details.columns.len(), 4);
+        assert_eq!(details.cards.len(), 6);
+        assert!(details.cards.iter().any(|c| c.due_at.is_some()));
     }
 }
