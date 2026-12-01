@@ -3,6 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: light;
   --background: oklch(0.985 0 0);
   --foreground: oklch(0.145 0.005 285.823);
   --card: oklch(1 0 0);
@@ -11,67 +12,102 @@
   --popover-foreground: oklch(0.145 0.005 285.823);
   --primary: oklch(0.21 0.006 285.885);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0.002 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.955 0.002 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.955 0.002 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.9 0.004 286.32);
-  --input: oklch(0.9 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
+  --secondary: oklch(0.935 0.004 286.375);
+  --secondary-foreground: oklch(0.18 0.006 285.885);
+  --muted: oklch(0.94 0.004 286.375);
+  --muted-foreground: oklch(0.46 0.016 285.938);
+  --accent: oklch(0.935 0.004 286.375);
+  --accent-foreground: oklch(0.18 0.006 285.885);
+  --destructive: oklch(0.50 0.145 25);
+  --destructive-foreground: oklch(0.97 0.005 25);
+  --border: oklch(0.865 0.005 286.32);
+  --input: oklch(0.865 0.005 286.32);
+  --ring: oklch(0.65 0.015 286.067);
   --radius: 0.5rem;
+  --scrollbar-thumb: oklch(0.62 0.012 285.9);
+  --scrollbar-track: transparent;
+  --toastify-color-success: #16a34a;
+  --toastify-color-error: #e04f3e;
+  --toastify-color-warning: #d97706;
+  --toastify-color-info: #2563eb;
+  --toastify-font-family: var(--font-sans);
+
+  /* Soft elevation shadows (Light mode) */
+  --shadow-control: 0 1px 3px 0 rgb(15 23 42 / 0.06), 0 1px 2px -1px rgb(15 23 42 / 0.04);
+  --shadow-column: 0 4px 16px -3px rgb(15 23 42 / 0.06), 0 2px 6px -2px rgb(15 23 42 / 0.04);
+  --shadow-card: 0 3px 10px -2px rgb(15 23 42 / 0.07), 0 1px 3px 0 rgb(15 23 42 / 0.05);
+  --shadow-card-hover: 0 8px 20px -4px rgb(15 23 42 / 0.12), 0 3px 6px -2px rgb(15 23 42 / 0.07);
+  --shadow-modal: 0 24px 48px -12px rgb(15 23 42 / 0.22), 0 8px 16px -6px rgb(15 23 42 / 0.1);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light) {
+    color-scheme: dark;
     --background: oklch(0.145 0.005 285.823);
     --foreground: oklch(0.985 0 0);
-    --card: oklch(0.21 0.006 285.885);
+    --card: oklch(0.22 0.006 285.885);
     --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.21 0.006 285.885);
+    --popover: oklch(0.22 0.006 285.885);
     --popover-foreground: oklch(0.985 0 0);
     --primary: oklch(0.985 0 0);
     --primary-foreground: oklch(0.21 0.006 285.885);
     --secondary: oklch(0.274 0.006 286.033);
     --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.274 0.006 286.033);
+    --muted: oklch(0.25 0.006 286.033);
     --muted-foreground: oklch(0.705 0.015 286.067);
     --accent: oklch(0.274 0.006 286.033);
     --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --destructive-foreground: oklch(0.985 0 0);
-    --border: oklch(0.274 0.006 286.033);
-    --input: oklch(0.274 0.006 286.033);
+    --destructive: oklch(0.47 0.135 25);
+    --destructive-foreground: oklch(0.96 0.01 25);
+    --border: oklch(0.29 0.006 286.033);
+    --input: oklch(0.29 0.006 286.033);
     --ring: oklch(0.552 0.016 285.938);
+    --scrollbar-thumb: oklch(0.48 0.012 285.9);
+    --scrollbar-track: transparent;
+
+    /* Soft elevation shadows + subtle top rim highlight (Dark mode) */
+    --shadow-control: 0 2px 6px -1px rgb(0 0 0 / 0.45), 0 1px 3px 0 rgb(0 0 0 / 0.35), inset 0 1px 0 0 rgb(255 255 255 / 0.05);
+    --shadow-column: 0 8px 24px -4px rgb(0 0 0 / 0.5), 0 3px 8px -2px rgb(0 0 0 / 0.38), inset 0 1px 0 0 rgb(255 255 255 / 0.04);
+    --shadow-card: 0 4px 14px -2px rgb(0 0 0 / 0.55), 0 2px 5px -1px rgb(0 0 0 / 0.4), inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+    --shadow-card-hover: 0 10px 24px -4px rgb(0 0 0 / 0.68), 0 4px 10px -2px rgb(0 0 0 / 0.5), inset 0 1px 0 0 rgb(255 255 255 / 0.09);
+    --shadow-modal: 0 28px 60px -12px rgb(0 0 0 / 0.78), 0 12px 24px -6px rgb(0 0 0 / 0.6), inset 0 1px 0 0 rgb(255 255 255 / 0.07);
   }
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.145 0.005 285.823);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
+  --card: oklch(0.22 0.006 285.885);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
+  --popover: oklch(0.22 0.006 285.885);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.985 0 0);
   --primary-foreground: oklch(0.21 0.006 285.885);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
+  --muted: oklch(0.25 0.006 286.033);
   --muted-foreground: oklch(0.705 0.015 286.067);
   --accent: oklch(0.274 0.006 286.033);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.274 0.006 286.033);
-  --input: oklch(0.274 0.006 286.033);
+  --destructive: oklch(0.47 0.135 25);
+  --destructive-foreground: oklch(0.96 0.01 25);
+  --border: oklch(0.29 0.006 286.033);
+  --input: oklch(0.29 0.006 286.033);
   --ring: oklch(0.552 0.016 285.938);
+  --scrollbar-thumb: oklch(0.48 0.012 285.9);
+  --scrollbar-track: transparent;
+
+  /* Soft elevation shadows + subtle top rim highlight (Dark mode) */
+  --shadow-control: 0 2px 6px -1px rgb(0 0 0 / 0.45), 0 1px 3px 0 rgb(0 0 0 / 0.35), inset 0 1px 0 0 rgb(255 255 255 / 0.05);
+  --shadow-column: 0 8px 24px -4px rgb(0 0 0 / 0.5), 0 3px 8px -2px rgb(0 0 0 / 0.38), inset 0 1px 0 0 rgb(255 255 255 / 0.04);
+  --shadow-card: 0 4px 14px -2px rgb(0 0 0 / 0.55), 0 2px 5px -1px rgb(0 0 0 / 0.4), inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+  --shadow-card-hover: 0 10px 24px -4px rgb(0 0 0 / 0.68), 0 4px 10px -2px rgb(0 0 0 / 0.5), inset 0 1px 0 0 rgb(255 255 255 / 0.09);
+  --shadow-modal: 0 28px 60px -12px rgb(0 0 0 / 0.78), 0 12px 24px -6px rgb(0 0 0 / 0.6), inset 0 1px 0 0 rgb(255 255 255 / 0.07);
 }
 
 @theme inline {
+  --font-sans: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -100,12 +136,122 @@
 @layer base {
   * {
     @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
   body {
     @apply bg-background text-foreground antialiased select-none overscroll-none overflow-hidden;
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans);
   }
   button {
     cursor: default;
+  }
+  a,
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+:is(dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1) translateY(0);
+
+    @starting-style {
+      transform: scale(0.96) translateY(6px);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 0.55);
+    backdrop-filter: blur(2px);
+
+    @starting-style {
+      background-color: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog,
+  dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+@keyframes column-stagger-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+    filter: blur(4px);
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.animate-column-stagger {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: column-stagger-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+/* Fallback for WebKit/Blink engines without standard scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  * {
+    scrollbar-width: auto;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
   }
 }

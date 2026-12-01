@@ -2,23 +2,42 @@ import { useEffect } from "react";
 import { TitleBar } from "@/components/layout/TitleBar";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { BoardHeader } from "@/components/layout/BoardHeader";
+import { CommandPalette } from "@/components/layout/CommandPalette";
+import { SettingsModal } from "@/components/layout/SettingsModal";
+import { KeyboardShortcutsModal } from "@/components/layout/KeyboardShortcutsModal";
 import { BoardView } from "@/components/board/BoardView";
-import { FooterBar } from "@/components/layout/FooterBar";
+import { CardDetailModal } from "@/components/board/CardDetailModal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { ToastContainer } from "@/components/ui/ToastContainer";
+import { useKanbanStore } from "@/store/useKanbanStore";
 import "./App.css";
 
 function App() {
-  // Follow OS light/dark theme automatically
+  const initialize = useKanbanStore((s) => s.initialize);
+  const themeSetting = useKanbanStore((s) => s.settings.theme);
+
+  // Load initial boards, settings, and last-opened board from Rust SQLite on startup
+  useEffect(() => {
+    void initialize();
+  }, [initialize]);
+
+  // Apply explicit theme ("light" | "dark") or follow OS light/dark ("system")
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const applyTheme = (isDark: boolean) => {
+    const applyTheme = () => {
+      const isDark =
+        themeSetting === "dark" ||
+        (themeSetting !== "light" && media.matches);
       document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+      document.documentElement.style.colorScheme = isDark ? "dark" : "light";
     };
-    applyTheme(media.matches);
+    applyTheme();
 
-    const listener = (e: MediaQueryListEvent) => applyTheme(e.matches);
+    const listener = () => applyTheme();
     media.addEventListener("change", listener);
     return () => media.removeEventListener("change", listener);
-  }, []);
+  }, [themeSetting]);
 
   // Suppress default browser context menu on UI chrome while keeping it on inputs and selectable card text
   useEffect(() => {
@@ -49,9 +68,15 @@ function App() {
         <main className="flex-1 min-w-0 flex flex-col overflow-hidden bg-background">
           <BoardHeader />
           <BoardView />
-          <FooterBar />
         </main>
       </div>
+
+      <CommandPalette />
+      <SettingsModal />
+      <KeyboardShortcutsModal />
+      <CardDetailModal />
+      <ConfirmModal />
+      <ToastContainer />
     </div>
   );
 }

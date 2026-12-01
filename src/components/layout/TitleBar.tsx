@@ -1,7 +1,23 @@
+import { useEffect } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Minus, Square, X } from "lucide-react";
+import { useKanbanStore } from "@/store/useKanbanStore";
 
 export function TitleBar() {
+  const boards = useKanbanStore((s) => s.boards);
+  const activeBoardId = useKanbanStore((s) => s.activeBoardId);
+  const activeBoard = boards.find((b) => b.id === activeBoardId);
+  const windowTitle = activeBoard ? `Kanban — ${activeBoard.name}` : "Kanban";
+
+  useEffect(() => {
+    document.title = windowTitle;
+    try {
+      void getCurrentWindow().setTitle(windowTitle);
+    } catch {
+      // Ignored when running in regular browser outside Tauri
+    }
+  }, [windowTitle]);
+
   const handleMinimize = async () => {
     try {
       await getCurrentWindow().minimize();
@@ -30,69 +46,44 @@ export function TitleBar() {
     <header
       data-tauri-drag-region
       onDoubleClick={handleToggleMaximize}
-      className="h-8 shrink-0 border-b border-border bg-muted/70 flex items-center justify-between px-3 select-none"
+      className="h-9 shrink-0 border-b border-border bg-muted/70 flex items-center justify-between pl-4 pr-1 select-none"
     >
-      {/* Left window control dots matching wireframe */}
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={handleClose}
-          title="Close"
-          aria-label="Close window"
-          className="size-3 rounded-full bg-muted-foreground/35 hover:bg-red-500 transition-colors cursor-default"
-        />
-        <button
-          type="button"
-          onClick={handleMinimize}
-          title="Minimize"
-          aria-label="Minimize window"
-          className="size-3 rounded-full bg-muted-foreground/35 hover:bg-amber-500 transition-colors cursor-default"
-        />
-        <button
-          type="button"
-          onClick={handleToggleMaximize}
-          title="Maximize"
-          aria-label="Maximize window"
-          className="size-3 rounded-full bg-muted-foreground/35 hover:bg-emerald-500 transition-colors cursor-default"
-        />
-      </div>
-
-      {/* Centered title */}
+      {/* Window title */}
       <div
         data-tauri-drag-region
-        className="text-xs text-muted-foreground font-normal tracking-tight pointer-events-none"
+        className="text-xs text-muted-foreground font-medium tracking-tight pointer-events-none truncate"
       >
-        Kanban: custom title bar
+        {windowTitle}
       </div>
 
-      {/* Right native-style window controls for Windows/Linux convenience */}
+      {/* Right native-style window controls */}
       <div className="flex items-center gap-0.5">
         <button
           type="button"
           onClick={handleMinimize}
           title="Minimize"
           aria-label="Minimize"
-          className="h-6 w-7 inline-flex items-center justify-center rounded-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors cursor-default"
+          className="h-7 w-9 inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors cursor-default"
         >
-          <Minus className="size-3.5" />
+          <Minus className="size-4" />
         </button>
         <button
           type="button"
           onClick={handleToggleMaximize}
           title="Maximize"
           aria-label="Maximize"
-          className="h-6 w-7 inline-flex items-center justify-center rounded-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors cursor-default"
+          className="h-7 w-9 inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors cursor-default"
         >
-          <Square className="size-3" />
+          <Square className="size-3.5" />
         </button>
         <button
           type="button"
           onClick={handleClose}
           title="Close"
           aria-label="Close"
-          className="h-6 w-7 inline-flex items-center justify-center rounded-xs text-muted-foreground hover:bg-red-500 hover:text-white transition-colors cursor-default"
+          className="h-7 w-9 inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-red-500 hover:text-white transition-colors cursor-default"
         >
-          <X className="size-3.5" />
+          <X className="size-4" />
         </button>
       </div>
     </header>

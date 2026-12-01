@@ -1,9 +1,10 @@
 use serde::Serialize;
+use ts_rs::TS;
 
 /// All Tauri commands return `Result<T, AppError>`.
-/// Tauri requires the error type of a command to implement `serde::Serialize`
-/// so it can be sent across the IPC bridge to React as JSON.
-#[derive(Debug, Serialize)]
+/// Implementing `serde::Serialize` lets Tauri send structured errors to React,
+/// and deriving `TS` generates the matching TypeScript interface.
+#[derive(Debug, Clone, Serialize, TS)]
 pub struct AppError {
     pub message: String,
 }
@@ -23,3 +24,15 @@ impl std::fmt::Display for AppError {
 }
 
 impl std::error::Error for AppError {}
+
+impl From<sqlx::Error> for AppError {
+    fn from(err: sqlx::Error) -> Self {
+        Self::new(format!("Database error: {err}"))
+    }
+}
+
+impl From<sqlx::migrate::MigrateError> for AppError {
+    fn from(err: sqlx::migrate::MigrateError) -> Self {
+        Self::new(format!("Migration error: {err}"))
+    }
+}

@@ -41,15 +41,15 @@ Build order for the personal kanban desktop app (Tauri + React + SQLite). Each p
 
 **Goal:** the board survives restarts, with Rust owning the data.
 
-- [ ] Add `sqlx` (SQLite), migrations, and DB init at app start (WAL and foreign keys on)
-- [ ] Apply the first migration (boards, columns, cards, labels, card_labels, checklist_items)
-- [ ] Models and the `repo/` layer for boards, columns, and cards
-- [ ] Position math: midpoint insert, top and bottom insert, renumber when gaps get tiny
-- [ ] Unit tests for the position math and `move_card`
-- [ ] Commands: `list_boards`, `create_board`, `get_board`, `create_column`, `create_card`, `move_card`, `move_column`, rename and delete variants
-- [ ] Generate TypeScript types from the Rust structs (`specta` or `ts-rs`)
-- [ ] Swap the Zustand store from fake data to command calls, using **optimistic updates** so drags feel instant and roll back on error
-- [ ] Error type surfaced as toasts
+- [x] Add `sqlx` (SQLite), migrations, and DB init at app start (WAL and foreign keys on)
+- [x] Apply the first migration (boards, columns, cards, labels, card_labels, checklist_items)
+- [x] Models and the `repo/` layer for boards, columns, and cards
+- [x] Position math: midpoint insert, top and bottom insert, renumber when gaps get tiny
+- [x] Unit tests for the position math and `move_card`
+- [x] Commands: `list_boards`, `create_board`, `get_board`, `create_column`, `create_card`, `move_card`, `move_column`, rename and delete variants
+- [x] Generate TypeScript types from the Rust structs (`specta` or `ts-rs`)
+- [x] Swap the Zustand store from fake data to command calls, using **optimistic updates** so drags feel instant and roll back on error
+- [x] Error type surfaced as toasts
 
 **Done when:** you create a board, add cards, drag them around, close the app, reopen it, and everything is exactly where you left it.
 
@@ -59,12 +59,12 @@ Build order for the personal kanban desktop app (Tauri + React + SQLite). Each p
 
 **Goal:** cards carry the useful information.
 
-- [ ] Card detail modal (title, markdown description with preview)
-- [ ] Due dates with a date picker, and overdue and due-soon styling on cards
-- [ ] Labels per board: create, color, assign, remove
-- [ ] Checklist: add, toggle, delete, reorder, with progress on the card face
-- [ ] `toggle_complete` and archiving a card, plus an Archive view
-- [ ] Commands: `update_card`, `archive_card`, `create_label`, `set_card_labels`, `add_item`, `toggle_item`, `delete_item`
+- [x] Card detail modal (title, markdown description with preview)
+- [x] Due dates with a date picker, and overdue and due-soon styling on cards
+- [x] Labels per board: create, color, assign, remove
+- [x] Checklist: add, toggle, delete, reorder, with progress on the card face
+- [x] `toggle_complete` and archiving a card, plus an Archive view
+- [x] Commands: `update_card`, `archive_card`, `create_label`, `set_card_labels`, `add_item`, `toggle_item`, `delete_item`
 
 **Done when:** every item on the card face in the wireframe is real and persisted.
 
@@ -74,12 +74,12 @@ Build order for the personal kanban desktop app (Tauri + React + SQLite). Each p
 
 **Goal:** it's faster to use than the app you use today.
 
-- [ ] Shortcuts: N (new card), Esc (close), arrow keys to move focus between cards, a key to open a card
-- [ ] Command palette (shadcn `Command`): jump to a board, create a card, run actions
-- [ ] Search: `search_cards` with `LIKE` first, then upgrade to FTS5 if it feels slow or limited
-- [ ] Filter by label and due date
-- [ ] Column WIP limits with a visible warning when exceeded
-- [ ] Board management: switch, create, rename, archive; "Due this week" view
+- [x] Shortcuts: N (new card), Esc (close), arrow keys to move focus between cards, a key to open a card
+- [x] Command palette (shadcn `Command`): jump to a board, create a card, run actions
+- [x] Search: `search_cards` with `LIKE` first, then upgrade to FTS5 if it feels slow or limited
+- [x] Filter by label and due date
+- [x] Column WIP limits with a visible warning when exceeded
+- [x] Board management: switch, create, rename, archive; "Due this week" view
 
 **Done when:** you can run a whole workday in the app without reaching for the mouse much.
 
@@ -89,13 +89,13 @@ Build order for the personal kanban desktop app (Tauri + React + SQLite). Each p
 
 **Goal:** it behaves like a real native app. This is your MVP.
 
-- [ ] Remember window size, position, and last-open board
-- [ ] Empty states (new board, empty column, no search results)
-- [ ] Settings screen (theme, default columns for new boards)
-- [ ] Data export and import (JSON), plus a simple database backup
-- [ ] App name, icon, and window title
-- [ ] Test on each target OS and fix webview quirks (especially drag-and-drop on Linux)
-- [ ] Produce installers with `tauri build`
+- [x] Remember window size, position, and last-open board
+- [x] Empty states (new board, empty column, no search results)
+- [x] Settings screen (theme, default columns for new boards)
+- [x] Data export and import (JSON), plus a simple database backup
+- [x] App name, icon, and window title
+- [x] Test on each target OS and fix webview quirks (especially drag-and-drop on Linux)
+- [x] Produce installers with `tauri build`
 
 **Done when:** you've used the installed build for a week as your real task manager, and the annoyances list is short. **Stop and decide here whether GitHub integration is worth it.**
 
